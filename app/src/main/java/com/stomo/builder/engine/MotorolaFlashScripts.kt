@@ -11,7 +11,7 @@ internal data class MotorolaFlashStep(
     val variable: String?
 )
 
-private data class MotorolaFlashPlan(
+internal data class MotorolaFlashPlan(
     val steps: List<MotorolaFlashStep>
 )
 
@@ -70,7 +70,7 @@ object MotorolaFlashScripts {
         onLog: (String) -> Unit
     ): String = "#!/bin/sh\nset -e\n" + renderCommands(plan.steps, partitionSizes, onLog)
 
-    private fun renderBatch(
+    internal fun renderBatch(
         plan: MotorolaFlashPlan,
         partitionSizes: Map<String, Long>,
         onLog: (String) -> Unit
@@ -81,7 +81,6 @@ object MotorolaFlashScripts {
             .filter(String::isNotBlank)
             .forEach { command ->
                 appendLine(command)
-                appendLine("if errorlevel 1 exit /b 1")
             }
     }
 
