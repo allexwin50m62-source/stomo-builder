@@ -4,11 +4,10 @@ App nativo em Kotlin + Jetpack Compose (Material You / Monet) para transformar M
 
 ## Compilação 100% Automática via GitHub Actions
 
-Você **não precisa baixar ou adicionar nenhum binário manualmente**. Cada push e pull request executa os testes unitários e compila as variantes Debug e Release no GitHub Actions:
-1. O workflow `.github/workflows/build-apk.yml` testa e compila o Apktool atual do upstream, converte-o para DEX com `--min-api 35` e o inclui no APK para Android 15 ou superior.
+Você **não precisa baixar ou adicionar nenhum binário manualmente**. Cada push e pull request compila as variantes Debug e Release no GitHub Actions:
+1. O workflow `.github/workflows/build-apk.yml` compila o Apktool atual do upstream, converte-o para DEX com `--min-api 35` e o inclui no APK para Android 15 ou superior.
 2. Empacota as ferramentas ARM64 enviadas em `.github/patches` para EROFS, EXT4, F2FS, sparse, BusyBox e `lpmake`; baixa as ferramentas de suporte que não foram enviadas.
-3. Executa os patches de `framework.jar` e `services.jar` usando os fixtures do diretório `extras/`.
-4. Usa cache do Gradle e dos binários nativos e publica os artefatos `StomoBuilder-debug` e `StomoBuilder-release` na aba **Actions** do GitHub. Ao enviar uma tag `vX.Y.Z` correspondente à versão do app, também publica os APKs e seus hashes no GitHub Release.
+3. Usa cache do Gradle e dos binários nativos e publica os artefatos `StomoBuilder-debug` e `StomoBuilder-release` na aba **Actions** do GitHub. Ao enviar uma tag `vX.Y.Z` correspondente à versão do app, também publica os APKs e seus hashes no GitHub Release.
 
 As variantes Debug e Release são assinadas com a chave debug padrão do Android, então podem ser instaladas para testes. O Actions gera essa chave no runner; como ela não é uma chave permanente de distribuição, APKs de execuções diferentes podem não atualizar uma instalação existente. Para distribuição oficial com atualizações, configure uma keystore de release permanente como GitHub Actions Secrets; nunca armazene a chave ou suas senhas no repositório.
 
@@ -20,7 +19,7 @@ O ícone do app é adaptativo e inclui uma camada monocromática para ícones te
 
 ## Patches de framework e services
 
-O app usa o `extras/00-patch_stomo_unificado.sh` enviado, sem editar o arquivo original; a cópia nos assets é byte a byte idêntica. Como as configurações desse script são declarações fixas, cada build cria uma cópia temporária e substitui somente os valores dessas declarações conforme as opções selecionadas. O script original e seus métodos permanecem intactos.
+O app usa o script `app/src/main/assets/scripts/00-patch_stomo_unificado.sh` enviado, sem editar o arquivo original. Como as configurações desse script são declarações fixas, cada build cria uma cópia temporária e substitui somente os valores dessas declarações conforme as opções selecionadas. O script original e seus métodos permanecem intactos.
 
 As opções incluem os patches de captura de tela, Games Spoof v5, downgrade, assinatura e confiança runtime, além da lista `BYPASS_PACKAGES`, exclusões da busca, heaps de cada JAR, modo de verificação e limpeza de caches `.odex`/`.vdex`/`.art`/`.fsv_meta`. Os valores padrão correspondem aos valores do script: os métodos originalmente ativos continuam ativos e as duas limpezas e o bypass avançado de SigningDetails continuam desativados.
 O app disponibiliza applets do BusyBox já empacotado no `PATH` do patch para suprir comandos que faltem na ROM; o `dalvikvm` vem do Android, e Apktool/ZIP são fornecidos pelo próprio app.

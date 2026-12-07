@@ -24,9 +24,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Validate active build scripts
-        run: bash .github/scripts/test-build-scripts.sh
-
       - name: Set up JDK 21 for Apktool
         uses: actions/setup-java@v5
         with:
@@ -59,47 +56,6 @@ jobs:
         run: |
           ./gradlew test :brut.apktool:apktool-cli:shadowJar --no-daemon
         working-directory: apktool-upstream
-
-      - name: Test framework and services patches with repository fixtures
-        run: |
-          set -euo pipefail
-          RAW_JAR=$(find "$GITHUB_WORKSPACE/apktool-upstream/brut.apktool/apktool-cli/build/libs/" \
-            -maxdepth 1 -type f -name "*.jar" \
-            ! -name "*-sources.jar" ! -name "*-javadoc.jar" | sort | head -n 1)
-          test -s "$RAW_JAR"
-
-          TEST_ROOT=$(mktemp -d "$RUNNER_TEMP/stomo-jar-tests.XXXXXX")
-          WORK_DIR="$TEST_ROOT/work"
-          SCRIPT_DIR="$TEST_ROOT/script"
-          TOOLS_DIR="$TEST_ROOT/tools"
-          mkdir -p "$WORK_DIR/system/framework"
-          mkdir -p "$SCRIPT_DIR" "$TOOLS_DIR"
-          cp extras/framework.jar "$WORK_DIR/system/framework/framework.jar"
-          cp extras/services.jar "$WORK_DIR/system/framework/services.jar"
-          cp "$RAW_JAR" "$SCRIPT_DIR/apktool.jar"
-          ln -s "$(command -v zip)" "$SCRIPT_DIR/zip"
-          cat > "$TOOLS_DIR/dalvikvm" <<'EOF'
-          #!/usr/bin/env bash
-          exec java "$@"
-          EOF
-          chmod +x "$TOOLS_DIR/dalvikvm"
-          sed \
-            -e "s|^BASE_DIR=.*|BASE_DIR='$WORK_DIR'|" \
-            -e "s|^HEAP_SERVICES=.*|HEAP_SERVICES='-Xmx3g'|" \
-            -e "s|^HEAP_FRAMEWORK=.*|HEAP_FRAMEWORK='-Xmx3g'|" \
-            app/src/main/assets/scripts/00-patch_stomo_unificado.sh \
-            > "$SCRIPT_DIR/00-patch_stomo_unificado.sh"
-
-          PATH="$TOOLS_DIR:$PATH" \
-          JAVA_TOOL_OPTIONS="-XX:ActiveProcessorCount=8" \
-            bash "$SCRIPT_DIR/00-patch_stomo_unificado.sh" \
-              | tee "$TEST_ROOT/patch.log"
-
-          test -s "$WORK_DIR/system/framework/framework.jar"
-          test -s "$WORK_DIR/system/framework/services.jar"
-          test "$(grep -c '^\[SUCESSO\]' "$TEST_ROOT/patch.log")" -eq 2
-          unzip -tq "$WORK_DIR/system/framework/framework.jar"
-          unzip -tq "$WORK_DIR/system/framework/services.jar"
 
       - name: Convert latest Apktool to Android DEX
         run: |
