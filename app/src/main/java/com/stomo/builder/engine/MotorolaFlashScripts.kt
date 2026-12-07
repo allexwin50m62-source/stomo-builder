@@ -106,9 +106,9 @@ object MotorolaFlashScripts {
                 appendLine("fastboot delete-logical-partition ${partition}_$slot")
             }
         }
-        partitionSizesBySlot.forEach { (partition, size) ->
+        partitionSizesBySlot.forEach { (partition, _) ->
             slots.forEach { slot ->
-                appendLine("fastboot create-logical-partition ${partition}_$slot $size")
+                appendLine("fastboot create-logical-partition ${partition}_$slot 1")
             }
         }
         partitionSizesBySlot.forEach { (partition, _) ->

@@ -33,7 +33,7 @@ Depois de selecionar os dois ZIPs, o app os extrai e abre uma janela para escolh
 
 ## Formato da saída
 
-As imagens recompiladas são dimensionadas pelo conteúdo e pelos requisitos do filesystem, sem limite baseado no tamanho original da partição. Os scripts Fastboot gerados apagam e recriam as partições lógicas `_a` e `_b` no `fastbootd` com o tamanho das novas imagens antes de gravá-las. O aparelho ainda precisa ter espaço físico disponível nos grupos de partições de `super`; o app não pode aumentar a capacidade física desse armazenamento.
+As imagens recompiladas são dimensionadas pelo conteúdo e pelos requisitos do filesystem, sem limite baseado no tamanho original da partição. Os scripts Fastboot gerados apagam e recriam as partições lógicas `_a` e `_b` no `fastbootd` com tamanho `1` antes de gravar as imagens; o Fastboot ajusta o tamanho ao conteúdo durante o flash. O aparelho ainda precisa ter espaço físico disponível nos grupos de partições de `super`; o app não pode aumentar a capacidade física desse armazenamento.
 
 Na opção **Stock ROM**, selecione um ZIP ou uma pasta da Stock já extraída. Ao usar uma pasta, o app copia sua estrutura e encaminha `super.img`/sparsechunks para a etapa de mesclagem.
 
