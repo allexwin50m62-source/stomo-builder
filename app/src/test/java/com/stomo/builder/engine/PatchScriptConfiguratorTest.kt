@@ -27,7 +27,7 @@ class PatchScriptConfiguratorTest {
     """.trimIndent()
 
     @Test
-    fun preservesScriptDefaultsAndBody() {
+    fun appliesSafeDefaultsAndPreservesBody() {
         val configured = PatchScriptConfigurator.configure(
             source,
             BuildOptions(),
@@ -37,12 +37,12 @@ class PatchScriptConfiguratorTest {
         assertTrue(configured.contains("BASE_DIR='/data/work/rom' # ROM extraida"))
         assertTrue(configured.contains("HEAP_SERVICES='-Xmx512m' # services"))
         assertTrue(configured.contains("HEAP_FRAMEWORK='-Xmx768m' # framework"))
-        assertTrue(configured.contains("PATCH_CAPTURA_TELA='1'"))
-        assertTrue(configured.contains("PATCH_GAMES_SPOOF='1'"))
-        assertTrue(configured.contains("PATCH_DOWNGRADE='1'"))
-        assertTrue(configured.contains("PATCH_ASSINATURA='1'"))
-        assertTrue(configured.contains("PATCH_CONFIANCA_RUNTIME='1'"))
-        assertTrue(configured.contains("PATCH_REINSTALL_SIG_AUTO='1'"))
+        assertTrue(configured.contains("PATCH_CAPTURA_TELA='0'"))
+        assertTrue(configured.contains("PATCH_GAMES_SPOOF='0'"))
+        assertTrue(configured.contains("PATCH_DOWNGRADE='0'"))
+        assertTrue(configured.contains("PATCH_ASSINATURA='0'"))
+        assertTrue(configured.contains("PATCH_CONFIANCA_RUNTIME='0'"))
+        assertTrue(configured.contains("PATCH_REINSTALL_SIG_AUTO='0'"))
         assertTrue(configured.contains("PATCH_ASSINATURA_FRAMEWORK='0'"))
         assertTrue(configured.contains("BYPASS_PACKAGES=''"))
         assertTrue(configured.contains("LIMPAR_CACHE_COMPILADA='0'"))
