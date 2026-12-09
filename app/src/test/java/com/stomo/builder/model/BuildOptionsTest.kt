@@ -1,24 +1,22 @@
 package com.stomo.builder.model
 
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BuildOptionsTest {
     @Test
-    fun rebuildsAllFourImagesByDefaultAndAllowsPerImageSelection() {
+    fun rebuildsAllFourImagesWithoutPerImageSelection() {
         val defaults = BuildOptions()
         assertTrue(defaults.shouldRebuildImage("product_a"))
         assertTrue(defaults.shouldRebuildImage("system_a"))
         assertTrue(defaults.shouldRebuildImage("system_ext_a"))
         assertTrue(defaults.shouldRebuildImage("vendor_a"))
 
-        val selected = defaults.copy(rebuildProductImage = false, rebuildVendorImage = false)
-        assertFalse(selected.shouldRebuildImage("product"))
-        assertTrue(selected.shouldRebuildImage("system"))
-        assertTrue(selected.shouldRebuildImage("system_ext"))
-        assertFalse(selected.shouldRebuildImage("vendor"))
+        assertTrue(defaults.shouldRebuildImage("product"))
+        assertTrue(defaults.shouldRebuildImage("system"))
+        assertTrue(defaults.shouldRebuildImage("system_ext"))
+        assertTrue(defaults.shouldRebuildImage("vendor"))
     }
 
     @Test
@@ -28,6 +26,13 @@ class BuildOptionsTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             BuildOptions(erofsLevel = 10)
+        }
+    }
+
+    @Test
+    fun rejectsUnknownImagePartitions() {
+        assertThrows(IllegalArgumentException::class.java) {
+            BuildOptions().shouldRebuildImage("boot")
         }
     }
 }

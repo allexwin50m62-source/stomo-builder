@@ -315,10 +315,9 @@ class StomoEngine(private val context: Context) {
             onLog(
                 "[INFO] Filesystem de saída: ${options.outputFilesystem.name}; " +
                     if (options.outputFilesystem == OutputFilesystem.AUTOMATIC) {
-                        "cada imagem selecionada manterá o formato detectado."
+                        "as quatro imagens manterão o formato detectado."
                     } else {
-                        "as imagens selecionadas serão convertidas para ${options.outputFilesystem.name}; " +
-                            "as desmarcadas serão omitidas do ZIP."
+                        "as quatro imagens serão convertidas para ${options.outputFilesystem.name}."
                     }
             )
             val fileContexts = prepareFileContexts(
@@ -382,7 +381,7 @@ class StomoEngine(private val context: Context) {
             }
             val firmwareDir = flashXml.parentFile
 
-            onLog(">>> [9/11] Recompilando as imagens selecionadas...")
+            onLog(">>> [9/11] Recompilando as quatro imagens...")
             val rebuiltPartitionSizes = compilePartitionImages(
                 partitionTypes = partitionTypes,
                 options = options,
@@ -923,7 +922,6 @@ class StomoEngine(private val context: Context) {
             if (FilesystemDetector.detect(rawImage) != fsType) {
                 throw IllegalStateException("A validação do filesystem recompilado de $partition falhou.")
             }
-            validateRebuiltBootPartition(partitionDir, fsType, rawImage, onLog)
             if (options.imageContainerFormat == ImageContainerFormat.SPARSE) {
                 runRootProcess(
                     listOf(img2simgBin, rawImage.absolutePath, outputImage.absolutePath),
@@ -1087,57 +1085,6 @@ class StomoEngine(private val context: Context) {
         }
         onLog("[SELINUX] ${contextFiles.size} arquivos de contextos preparados para recriar as imagens.")
         return combinedFile
-    }
-
-    private fun validateRebuiltBootPartition(
-        partitionDir: File,
-        fsType: FsType,
-        rawImage: File,
-        onLog: (String) -> Unit
-    ) {
-        if (!partitionDir.isDirectory || partitionDir.listFiles().isNullOrEmpty()) {
-            throw IllegalStateException("A partição recompilada ${partitionDir.name} está vazia.")
-        }
-
-        val partitionName = partitionDir.name
-        if (partitionName == "system") {
-            val initFile = listOf(
-                File(partitionDir, "bin/init"),
-                File(partitionDir, "system/bin/init")
-            ).firstOrNull(File::isFile)
-            val buildProp = listOf(
-                File(partitionDir, "build.prop"),
-                File(partitionDir, "system/build.prop")
-            ).firstOrNull(File::isFile)
-            if (initFile == null) {
-                throw IllegalStateException("Validação de boot falhou: system/bin/init não encontrado.")
-            }
-            if (buildProp == null) {
-                throw IllegalStateException("Validação de boot falhou: build.prop da partição system não encontrado.")
-            }
-        }
-        if (partitionName == "product") {
-            val buildProp = listOf(
-                File(partitionDir, "etc/build.prop"),
-                File(partitionDir, "build.prop")
-            ).firstOrNull(File::isFile)
-            if (buildProp == null) {
-                throw IllegalStateException("Validação de boot falhou: build.prop da partição product não encontrado.")
-            }
-        }
-
-        val filesystemName = when (fsType) {
-            FsType.EROFS -> "erofs"
-            FsType.EXT4 -> "ext4"
-            FsType.F2FS -> "f2fs"
-            FsType.UNKNOWN -> throw IllegalStateException(
-                "Filesystem desconhecido na validação da partição $partitionName."
-            )
-        }
-        runRomTool(
-            listOf("validate", partitionDir.absolutePath, filesystemName, rawImage.absolutePath),
-            onLog
-        )
     }
 
     private fun isAndroidSparseImage(image: File): Boolean {

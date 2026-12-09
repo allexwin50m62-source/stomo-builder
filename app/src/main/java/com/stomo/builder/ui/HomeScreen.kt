@@ -709,51 +709,6 @@ fun HomeScreen(vm: StomoViewModel = viewModel()) {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Text(
-                            text = stringResource(R.string.rebuild_images_label),
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                        Text(
-                            text = stringResource(R.string.rebuild_images_description),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        PatchSwitchRow(
-                            title = stringResource(R.string.partition_product),
-                            desc = stringResource(R.string.partition_rebuild_desc),
-                            checked = opts.rebuildProductImage,
-                            onCheckedChange = {
-                                vm.updateOptions(opts.copy(rebuildProductImage = it))
-                            },
-                            enabled = !vm.isBuilding && !vm.isPreparingAddons
-                        )
-                        PatchSwitchRow(
-                            title = stringResource(R.string.partition_system),
-                            desc = stringResource(R.string.partition_rebuild_desc),
-                            checked = opts.rebuildSystemImage,
-                            onCheckedChange = {
-                                vm.updateOptions(opts.copy(rebuildSystemImage = it))
-                            },
-                            enabled = !vm.isBuilding && !vm.isPreparingAddons
-                        )
-                        PatchSwitchRow(
-                            title = stringResource(R.string.partition_system_ext),
-                            desc = stringResource(R.string.partition_rebuild_desc),
-                            checked = opts.rebuildSystemExtImage,
-                            onCheckedChange = {
-                                vm.updateOptions(opts.copy(rebuildSystemExtImage = it))
-                            },
-                            enabled = !vm.isBuilding && !vm.isPreparingAddons
-                        )
-                        PatchSwitchRow(
-                            title = stringResource(R.string.partition_vendor),
-                            desc = stringResource(R.string.partition_rebuild_desc),
-                            checked = opts.rebuildVendorImage,
-                            onCheckedChange = {
-                                vm.updateOptions(opts.copy(rebuildVendorImage = it))
-                            },
-                            enabled = !vm.isBuilding && !vm.isPreparingAddons
-                        )
                         if (opts.outputFilesystem == OutputFilesystem.AUTOMATIC ||
                             opts.outputFilesystem == OutputFilesystem.EROFS
                         ) {

@@ -139,10 +139,14 @@ done
 printf 'mkfs.erofs %s\n' "$*" >> "$TEST_CALLS"
 mount_name="${mount_point#/}"
 test -n "$fsconfig"
-grep -Fq ' 0 0 ' "$fsconfig"
-grep -Fxq "/ 0 0 0755" "$fsconfig"
-grep -Fxq "/$mount_name 0 0 0755" "$fsconfig"
-grep -Eq "^/$mount_name/file with space\.txt [0-9]+ [0-9]+ 0644$" "$fsconfig"
+if [ "${TEST_EXPECT_FS_CONFIG:-0}" = 1 ]; then
+  grep -Fxq '/system/bin/init 0 0 0750 capabilities=0x1' "$fsconfig"
+else
+  grep -Fq ' 0 0 ' "$fsconfig"
+  grep -Fxq "/ 0 0 0755" "$fsconfig"
+  grep -Fxq "/$mount_name 0 0 0755" "$fsconfig"
+  grep -Eq "^/$mount_name/file with space\.txt [0-9]+ [0-9]+ 0644$" "$fsconfig"
+fi
 "$TEST_TOOLS/write-signature" erofs "$previous"
 "$TEST_TOOLS/store-tree" "$previous" "$last"
 SH
@@ -300,6 +304,17 @@ TOOLS="$TOOLS" TMPDIR="$TEST_ROOT/tmp" \
     --raw --mountpoint product >/dev/null
 grep -q '^mkfs.erofs .*--mount-point=/product ' "$TEST_CALLS"
 
+original_fs_config="$TEST_ROOT/system_a_fs_config"
+original_file_contexts="$TEST_ROOT/system_a_file_contexts"
+printf '/system/bin/init 0 0 0750 capabilities=0x1\n' > "$original_fs_config"
+printf '/system/bin/init u:object_r:init_exec:s0\n' > "$original_file_contexts"
+TEST_EXPECT_FS_CONFIG=1 TOOLS="$TOOLS" TMPDIR="$TEST_ROOT/tmp" \
+  sh "$ROMTOOL" pack "$TEST_ROOT/source" erofs "$TEST_ROOT/fsconfig-preserved.img" \
+    --raw --mountpoint system --fsconfig "$original_fs_config" \
+    --contexts "$original_file_contexts" >/dev/null
+grep -Fq -- "--fs-config-file=$original_fs_config" "$TEST_CALLS"
+grep -Fq -- "--file-contexts=$original_file_contexts" "$TEST_CALLS"
+
 erofs_uuid="6ba9d6bf-a19e-5366-a66d-6f12f49f99eb"
 TOOLS="$TOOLS" TMPDIR="$TEST_ROOT/tmp" \
   sh "$ROMTOOL" pack "$TEST_ROOT/source" erofs "$TEST_ROOT/erofs-options.img" \
@@ -312,6 +327,7 @@ TOOLS="$TOOLS" TMPDIR="$TEST_ROOT/tmp" \
   sh "$ROMTOOL" pack "$TEST_ROOT/source" ext4 "$TEST_ROOT/ext4-rw.img" \
     --raw --rw --size 8192 --mountpoint packed-ext4 >/dev/null
 rw_mke2fs_call="$(grep '^mke2fs .* -L packed-ext4 ' "$TEST_CALLS" | tail -n 1)"
+grep -Fq -- "-b 4096" <<< "$rw_mke2fs_call"
 if grep -Fq -- "-O ^has_journal" <<< "$rw_mke2fs_call"; then
   echo "[ERRO] romtool applied read-only ext4 features in read/write mode." >&2
   exit 1
@@ -327,6 +343,10 @@ TOOLS="$TOOLS" TMPDIR="$TEST_ROOT/tmp" \
   sh "$ROMTOOL" pack "$TEST_ROOT/source" erofs "$TEST_ROOT/erofs-sparse.img" --sparse >/dev/null
 grep -Fq 'img2simg ' "$TEST_CALLS"
 test -s "$TEST_ROOT/erofs-sparse.img"
+if grep -q '^mkfs.erofs .* -C ' "$TEST_CALLS"; then
+  echo "[ERRO] romtool alterou o tamanho padrão de cluster EROFS." >&2
+  exit 1
+fi
 
 for vbmeta_case in "verity 1" "verification 2" "both 3"; do
   set -- $vbmeta_case

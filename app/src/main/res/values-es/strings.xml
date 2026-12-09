@@ -59,14 +59,7 @@
     <string name="btn_pause_build">Pausar</string>
     <string name="btn_resume_build">Continuar</string>
     <string name="output_filesystem_title">¿Qué sistema de archivos quieres para la compilación?</string>
-    <string name="output_filesystem_description">Automático conserva el sistema detectado. Las otras opciones convierten solo las imágenes seleccionadas; EROFS requiere contextos SELinux.</string>
-    <string name="rebuild_images_label">Imágenes para recompilar</string>
-    <string name="rebuild_images_description">Solo las imágenes seleccionadas se incluyen en el ZIP y se graban. Las particiones desmarcadas permanecen sin cambios en el dispositivo. Las cuatro están seleccionadas de forma predeterminada.</string>
-    <string name="partition_product">product.img</string>
-    <string name="partition_system">system.img</string>
-    <string name="partition_system_ext">system_ext.img</string>
-    <string name="partition_vendor">vendor.img</string>
-    <string name="partition_rebuild_desc">Recompilar e incluir esta imagen en el ZIP</string>
+    <string name="output_filesystem_description">Automático conserva el sistema detectado. Las otras opciones convierten las cuatro imágenes recompiladas; EROFS requiere contextos SELinux.</string>
     <string name="output_filesystem_automatic">Automático</string>
     <string name="output_filesystem_erofs">EROFS</string>
     <string name="output_filesystem_ext4">EXT4</string>
